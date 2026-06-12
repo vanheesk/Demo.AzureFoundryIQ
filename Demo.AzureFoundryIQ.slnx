@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Demo.AzureFoundryIQ.Bff/Demo.AzureFoundryIQ.Bff.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.Contracts/Demo.AzureFoundryIQ.Contracts.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.Domain/Demo.AzureFoundryIQ.Domain.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.Infrastructure/Demo.AzureFoundryIQ.Infrastructure.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.Search/Demo.AzureFoundryIQ.Search.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.SyncWorker/Demo.AzureFoundryIQ.SyncWorker.csproj" />
+    <Project Path="src/Demo.AzureFoundryIQ.Web/Demo.AzureFoundryIQ.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Demo.AzureFoundryIQ.IntegrationTests/Demo.AzureFoundryIQ.IntegrationTests.csproj" />
+    <Project Path="tests/Demo.AzureFoundryIQ.UnitTests/Demo.AzureFoundryIQ.UnitTests.csproj" />
+  </Folder>
+</Solution>

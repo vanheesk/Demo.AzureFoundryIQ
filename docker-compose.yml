@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: rental-postgres
+    environment:
+      POSTGRES_DB: rental_demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rental_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rental-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  bff:
+    build:
+      context: .
+      dockerfile: src/Demo.AzureFoundryIQ.Bff/Dockerfile
+    container_name: rental-bff
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rental_demo;Username=postgres;Password=postgres
+      ConnectionStrings__RabbitMq: rabbitmq://guest:guest@rabbitmq:5672
+      # Azure AI Search is a cloud service; the app connects to the real endpoint.
+      AzureSearch__Endpoint: https://afiq-dev-es.search.windows.net
+      AzureSearch__ApiKey: ${AZURE_FOUNDRYIQ_ADMIN_KEY}
+      SeedDataPath: /app/data/rentals.json
+      WebOrigin: http://localhost:8080
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  syncworker:
+    build:
+      context: .
+      dockerfile: src/Demo.AzureFoundryIQ.SyncWorker/Dockerfile
+    container_name: rental-syncworker
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rental_demo;Username=postgres;Password=postgres
+      ConnectionStrings__RabbitMq: rabbitmq://guest:guest@rabbitmq:5672
+      AzureSearch__Endpoint: https://afiq-dev-es.search.windows.net
+      AzureSearch__ApiKey: ${AZURE_FOUNDRYIQ_ADMIN_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: src/Demo.AzureFoundryIQ.Web/Dockerfile
+    container_name: rental-web
+    ports:
+      - "8080:8080"
+    depends_on:
+      - bff
+
+volumes:
+  pg-data:
